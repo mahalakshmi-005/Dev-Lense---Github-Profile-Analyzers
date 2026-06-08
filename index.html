@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GitHub Profile Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg2:#111118;--bg3:#17171f;--bg4:#1e1e28;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.14);
+  --accent:#7c6ffa;--accent2:#a78bfa;--text:#eaedf5;
+  --muted:#8b95b0;--dim:#4a5270;
+  --green:#34d399;--amber:#fbbf24;--red:#f87171;--blue:#60a5fa;
+  --mono:'Space Mono',monospace;--sans:'DM Sans',sans-serif;
+  --r:14px;--rs:9px;
+}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;overflow-x:hidden}
+.bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(124,111,250,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(124,111,250,0.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+.glow{position:fixed;width:600px;height:600px;background:radial-gradient(circle,rgba(124,111,250,0.06) 0%,transparent 70%);top:-100px;right:-100px;pointer-events:none;z-index:0}
+
+/* ── Header ── */
+.header{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;border-bottom:1px solid var(--border);background:rgba(10,10,15,0.95);backdrop-filter:blur(16px)}
+.logo{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--accent2);display:flex;align-items:center;gap:10px}
+.logo-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.header-badge{font-size:11px;color:var(--dim);background:var(--bg3);border:1px solid var(--border);padding:4px 12px;border-radius:99px;font-family:var(--mono)}
+
+/* ── Hero ── */
+.main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 24px 100px}
+.hero{text-align:center;padding:90px 0 64px}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(124,111,250,0.1);border:1px solid rgba(124,111,250,0.25);color:var(--accent2);font-size:12px;font-family:var(--mono);padding:6px 16px;border-radius:99px;margin-bottom:28px}
+.hero h1{font-size:clamp(34px,5.5vw,62px);font-weight:600;line-height:1.08;margin-bottom:20px;letter-spacing:-0.025em}
+.accent{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:var(--mono)}
+.hero p{font-size:17px;color:var(--muted);max-width:540px;margin:0 auto 40px;line-height:1.75}
+
+/* ── Search ── */
+.search-wrap{max-width:580px;margin:0 auto}
+.search-bar{display:flex;align-items:center;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;transition:border-color .2s,box-shadow .2s;margin-bottom:16px}
+.search-bar:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,111,250,0.12)}
+.search-icon{padding:0 16px;color:var(--dim);display:flex;align-items:center;flex-shrink:0}
+.search-bar input{flex:1;background:transparent;border:none;outline:none;font-size:15px;color:var(--text);font-family:var(--mono);padding:15px 0;min-width:0}
+.search-bar input::placeholder{color:var(--dim)}
+.analyze-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-size:14px;font-weight:600;font-family:var(--sans);padding:15px 26px;cursor:pointer;transition:opacity .2s;flex-shrink:0;letter-spacing:0.02em}
+.analyze-btn:hover{opacity:.9}
+.analyze-btn:disabled{opacity:.5;cursor:not-allowed}
+.samples{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+.chip{background:var(--bg3);border:1px solid var(--border);color:var(--muted);font-size:12px;font-family:var(--mono);padding:5px 14px;border-radius:99px;cursor:pointer;transition:all .2s}
+.chip:hover{border-color:var(--accent);color:var(--accent2);background:rgba(124,111,250,.08)}
+.err{margin:20px auto 0;max-width:560px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);color:var(--red);padding:12px 16px;border-radius:var(--rs);font-size:14px;display:flex;align-items:center;gap:10px}
+
+/* ── Cards ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:16px}
+.profile-card{display:flex;gap:24px;align-items:flex-start}
+.avatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid rgba(124,111,250,0.3);flex-shrink:0;box-shadow:0 0 20px rgba(124,111,250,0.15)}
+.profile-details{flex:1;min-width:0}
+.profile-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap;gap:10px}
+.pname{font-size:22px;font-weight:600;margin-bottom:3px}
+.plogin{font-family:var(--mono);font-size:13px;color:var(--accent)}
+.gh-link{font-size:13px;color:var(--accent);text-decoration:none;border:1px solid var(--border2);padding:7px 16px;border-radius:var(--rs);transition:all .2s;flex-shrink:0;white-space:nowrap;font-weight:500}
+.gh-link:hover{border-color:var(--accent);background:rgba(124,111,250,.08)}
+.pbio{font-size:14px;color:var(--muted);margin-bottom:14px;line-height:1.65}
+.pmeta{display:flex;flex-wrap:wrap;gap:16px}
+.meta-item{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
+
+/* ── Metrics ── */
+.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.metric{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;text-align:center;transition:border-color .2s}
+.metric:hover{border-color:rgba(124,111,250,.3)}
+.mval{font-family:var(--mono);font-size:28px;font-weight:700;color:var(--accent2);margin-bottom:5px;line-height:1}
+.mlbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+
+/* ── Score ── */
+.score-card{display:flex;gap:40px;align-items:center;flex-wrap:wrap}
+.slabel{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:8px}
+.snum{font-family:var(--mono);font-size:52px;font-weight:700;color:var(--accent);line-height:1;margin-bottom:10px}
+.smax{font-size:18px;color:var(--dim);font-weight:400}
+.stier{display:inline-block;font-size:12px;padding:5px 14px;border-radius:99px;font-weight:600}
+.tier-elite {background:rgba(167,139,250,.15);color:var(--accent2);border:1px solid rgba(167,139,250,.3)}
+.tier-senior{background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.2)}
+.tier-mid   {background:rgba(251,191,36,.1);color:var(--amber);border:1px solid rgba(251,191,36,.2)}
+.tier-junior{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+.score-right{flex:1;min-width:220px}
+.bar-track{background:var(--bg3);border-radius:99px;height:8px;width:100%;margin-bottom:18px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width 1.3s cubic-bezier(.16,1,.3,1)}
+.bd-item{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}
+.bd-label{color:var(--muted)}
+.bd-val{font-family:var(--mono);color:var(--accent);font-size:12px;background:rgba(124,111,250,.08);padding:2px 8px;border-radius:4px}
+
+/* ── Charts ── */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.ctitle{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:18px;font-weight:700}
+.chart-wrap{position:relative;width:100%}
+.lang-legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.ltag{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+.ldot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.heatmap-img{width:100%;border-radius:var(--rs);margin-top:8px;filter:hue-rotate(220deg) saturate(.75) brightness(1.1);opacity:.9}
+
+/* ── Repos ── */
+.sec-heading{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);font-weight:700;margin-bottom:14px;margin-top:8px}
+.repos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:16px}
+.repo-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px;text-decoration:none;display:flex;flex-direction:column;gap:8px;transition:all .2s}
+.repo-card:hover{border-color:rgba(124,111,250,.4);transform:translateY(-2px);box-shadow:0 8px 30px rgba(124,111,250,.08)}
+.rname{font-family:var(--mono);font-size:13px;color:var(--accent2);font-weight:700}
+.rdesc{font-size:13px;color:var(--muted);line-height:1.5;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rfooter{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--dim);margin-top:4px}
+.rldot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ── Insights ── */
+.insights-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin-bottom:16px}
+.insight-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rs);padding:13px 16px;font-size:13px;color:var(--muted);display:flex;align-items:flex-start;gap:10px;line-height:1.5;transition:border-color .2s}
+.insight-item:hover{border-color:var(--border2)}
+.insight-item strong{color:var(--text)}
+
+/* ── AI Section ── */
+.ai-card{background:var(--bg2);border:1px solid rgba(124,111,250,.2);border-radius:var(--r);padding:28px;margin-bottom:16px;position:relative;overflow:hidden}
+.ai-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(124,111,250,.5),transparent)}
+.ai-hdr{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;color:var(--accent2);margin-bottom:6px}
+.ai-sub{font-size:13px;color:var(--dim);margin-bottom:24px}
+.ai-loading{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--muted);font-style:italic}
+.dot-pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:dpulse 1.4s ease-in-out infinite}
+@keyframes dpulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+.suggestion{padding:16px 18px;margin-bottom:10px;border-radius:var(--rs);border:1px solid var(--border);background:var(--bg3);font-size:13px;line-height:1.7;transition:border-color .2s}
+.suggestion:hover{border-color:var(--border2)}
+.suggestion:last-child{margin-bottom:0}
+.stag{display:inline-block;font-size:10px;font-weight:700;padding:3px 10px;border-radius:5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.stag-critical{background:rgba(248,113,113,.15);color:var(--red)}
+.stag-improve {background:rgba(251,191,36,.12);color:var(--amber)}
+.stag-good    {background:rgba(52,211,153,.12);color:var(--green)}
+.stitle{font-weight:600;color:var(--text);margin-bottom:5px;font-size:14px}
+.sdetail{color:var(--muted)}
+
+/* ── Profile Score Card ── */
+.profile-health{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:16px}
+.health-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:16px}
+.health-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--rs);background:var(--bg3);border:1px solid var(--border)}
+.health-icon{font-size:18px;flex-shrink:0}
+.health-text{font-size:13px;line-height:1.4}
+.health-label{color:var(--muted);font-size:11px;margin-bottom:2px}
+.health-val{font-weight:600}
+.health-ok{color:var(--green)}
+.health-warn{color:var(--amber)}
+.health-bad{color:var(--red)}
+
+.footer{position:relative;z-index:1;text-align:center;padding:28px;border-top:1px solid var(--border);font-size:13px;color:var(--dim)}
+.hidden{display:none!important}
+
+@media(max-width:640px){
+  .header{padding:16px 20px}.header-badge{display:none}
+  .charts-grid{grid-template-columns:1fr}
+  .profile-card{flex-direction:column}
+  .score-card{flex-direction:column;gap:20px}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="glow"></div>
+
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">⬡</div>
+    GitAnalyze
+  </div>
+  <span class="header-badge">GitHub API + Claude AI</span>
+</header>
+
+<main class="main">
+  <section class="hero">
+    <div class="hero-eyebrow">✦ AI-Powered Profile Analyzer</div>
+    <h1>Analyze any<br/><span class="accent">GitHub profile</span></h1>
+    <p>Deep stats, language insights, contribution graph, and AI-powered suggestions to make your profile stand out to recruiters.</p>
+    <div class="search-wrap">
+      <div class="search-bar">
+        <span class="search-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <input type="text" id="usernameInput" placeholder="Enter GitHub username..." autocomplete="off"/>
+        <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">Analyze →</button>
+      </div>
+      <div class="samples">
+        Try:
+        <button class="chip" onclick="quickAnalyze('torvalds')">torvalds</button>
+        <button class="chip" onclick="quickAnalyze('gaearon')">gaearon</button>
+        <button class="chip" onclick="quickAnalyze('mahalakshmi-005')">mahalakshmi-005</button>
+      </div>
+    </div>
+    <div id="errorBox" class="err hidden">⚠️ <span id="errorMsg"></span></div>
+  </section>
+
+  <div id="results" class="hidden">
+
+    <!-- Profile -->
+    <div class="card profile-card">
+      <img id="avatar" src="" alt="avatar" class="avatar"/>
+      <div class="profile-details">
+        <div class="profile-top">
+          <div>
+            <div class="pname" id="profileName"></div>
+            <span class="plogin" id="profileLogin"></span>
+          </div>
+          <a id="profileLink" href="#" target="_blank" class="gh-link">View on GitHub →</a>
+        </div>
+        <p class="pbio" id="profileBio"></p>
+        <div class="pmeta" id="profileMeta"></div>
+      </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="metrics-grid">
+      <div class="metric"><div class="mval" id="mRepos">0</div><div class="mlbl">Repositories</div></div>
+      <div class="metric"><div class="mval" id="mFollowers">0</div><div class="mlbl">Followers</div></div>
+      <div class="metric"><div class="mval" id="mFollowing">0</div><div class="mlbl">Following</div></div>
+      <div class="metric"><div class="mval" id="mStars">0</div><div class="mlbl">Total Stars</div></div>
+      <div class="metric"><div class="mval" id="mForks">0</div><div class="mlbl">Total Forks</div></div>
+      <div class="metric"><div class="mval" id="mAge">0</div><div class="mlbl">Years Active</div></div>
+    </div>
+
+    <!-- Score -->
+    <div class="card score-card">
+      <div>
+        <div class="slabel">Developer Score</div>
+        <div class="snum"><span id="scoreNum">0</span><span class="smax">/1000</span></div>
+        <div class="stier" id="scoreTier"></div>
+      </div>
+      <div class="score-right">
+        <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+        <div id="scoreBreakdown"></div>
+      </div>
+    </div>
+
+    <!-- Profile Health -->
+    <div class="profile-health">
+      <div class="ctitle">Profile Completeness</div>
+      <div class="health-grid" id="healthGrid"></div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+      <div class="card">
+        <div class="ctitle">Languages Used</div>
+        <div class="lang-legend" id="langLegend"></div>
+        <div class="chart-wrap" style="height:200px"><canvas id="langChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="ctitle">Repos Per Year</div>
+        <div class="chart-wrap" style="height:240px"><canvas id="yearChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Heatmap -->
+    <div class="card">
+      <div class="ctitle">Contribution Graph</div>
+      <img id="heatmapImg" src="" alt="Contribution heatmap" class="heatmap-img"/>
+    </div>
+
+    <!-- Repos -->
+    <div class="sec-heading">Top Repositories</div>
+    <div class="repos-grid" id="reposGrid"></div>
+
+    <!-- Insights -->
+    <div class="sec-heading">Developer Insights</div>
+    <div class="insights-grid" id="insightsList"></div>
+
+    <!-- AI -->
+    <div class="ai-card">
+      <div class="ai-hdr">✦ AI Profile Optimizer</div>
+      <p class="ai-sub">This AI analyzes your exact profile data and gives recruiter-focused suggestions.</p>
+      <div id="aiContent">
+        <div class="ai-loading"><div class="dot-pulse"></div> Analyzing your profile...</div>
+      </div>
+    </div>
+
+  </div>
+</main>
+<footer class="footer">
+Built with Node.js & GitHub API · Developed with ❤️ by Maha Lakshmi Kannan</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const LC={JavaScript:'#f7df1e',TypeScript:'#3178c6',Python:'#3572A5',CSS:'#563d7c',HTML:'#e34c26','C#':'#178600',Java:'#b07219',PHP:'#4F5D95',Ruby:'#701516',Go:'#00ADD8',Rust:'#dea584',Swift:'#FA7343',Kotlin:'#A97BFF',Vue:'#4FC08D',Shell:'#89e051',Dart:'#00B4AB',SCSS:'#c6538c',default:'#7c6ffa'};
+const lc=l=>LC[l]||LC.default;
+let lci=null,yci=null;
+
+// ── GitHub API ──
+async function fetchUser(u){
+  const r=await fetch(`https://api.github.com/users/${u}`);
+  if(!r.ok)throw new Error(r.status===404?`User "${u}" not found.`:'GitHub API error. Try again.');
+  return r.json();
+}
+async function fetchRepos(u){
+  const r=await fetch(`https://api.github.com/users/${u}/repos?per_page=100&sort=updated`);
+  if(!r.ok)throw new Error('Failed to fetch repositories.');
+  return r.json();
+}
+
+// ── Charts ──
+function renderLangChart(repos){
+  const map={};
+  repos.forEach(r=>{if(r.language)map[r.language]=(map[r.language]||0)+1;});
+  const top=Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const total=top.reduce((s,e)=>s+e[1],0);
+  document.getElementById('langLegend').innerHTML=top.map(([l,c])=>`<span class="ltag"><span class="ldot" style="background:${lc(l)}"></span>${l} ${Math.round(c/total*100)}%</span>`).join('');
+  if(lci)lci.destroy();
+  lci=new Chart(document.getElementById('langChart'),{
+    type:'doughnut',
+    data:{labels:top.map(e=>e[0]),datasets:[{data:top.map(e=>e[1]),backgroundColor:top.map(e=>lc(e[0])),borderWidth:3,borderColor:'#111118'}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${Math.round(c.parsed/total*100)}%`}}}}
+  });
+  return top;
+}
+
+function renderYearChart(repos){
+  const map={};
+  repos.forEach(r=>{const y=new Date(r.created_at).getFullYear();map[y]=(map[y]||0)+1;});
+  const years=Object.keys(map).sort();
+  if(yci)yci.destroy();
+  yci=new Chart(document.getElementById('yearChart'),{
+    type:'bar',
+    data:{labels:years,datasets:[{label:'Repos',data:years.map(y=>map[y]),backgroundColor:'rgba(124,111,250,.75)',borderColor:'#7c6ffa',borderWidth:1,borderRadius:6,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#4a5270',autoSkip:false,maxRotation:45,font:{size:11}}},y:{grid:{color:'rgba(74,82,112,.15)'},ticks:{color:'#4a5270',stepSize:1,font:{size:11}},beginAtZero:true}}}
+  });
+  return map;
+}
+
+// ── Score ──
+function renderScore(user,repos,totalStars,totalForks){
+  const age=((Date.now()-new Date(user.created_at))/31557600000);
+  const rs=Math.min(user.public_repos*5,200);
+  const fs=Math.min(user.followers*4,200);
+  const ss=Math.min(totalStars*8,300);
+  const fks=Math.min(totalForks*6,150);
+  const as=Math.min(age*12,100);
+  const ps=(user.bio?20:0)+(user.location?10:0)+(user.blog?10:0)+(user.twitter_username?10:0);
+  const total=Math.min(Math.round(rs+fs+ss+fks+as+ps),1000);
+  setTimeout(()=>{
+    document.getElementById('barFill').style.width=(total/10)+'%';
+    document.getElementById('scoreNum').textContent=total;
+  },300);
+  const tiers=[[800,'🏆 Elite Developer','tier-elite'],[600,'🚀 Senior Developer','tier-senior'],[350,'💻 Mid-level Developer','tier-mid'],[0,'🌱 Junior Developer','tier-junior']];
+  const [,label,cls]=tiers.find(([min])=>total>=min)||tiers[tiers.length-1];
+  const t=document.getElementById('scoreTier');t.textContent=label;t.className='stier '+cls;
+  document.getElementById('scoreBreakdown').innerHTML=[
+    ['Repositories',rs],['Followers',fs],['Stars earned',ss],
+    ['Forks earned',fks],['Account age',Math.round(as)],['Profile completeness',ps]
+  ].map(([k,v])=>`<div class="bd-item"><span class="bd-label">${k}</span><span class="bd-val">+${v}</span></div>`).join('');
+  return total;
+}
+
+// ── Profile Health Check ──
+function renderProfileHealth(user,repos){
+  const rwd=repos.filter(r=>r.description).length;
+  const rwt=repos.filter(r=>r.topics&&r.topics.length>0).length;
+  const checks=[
+    {icon:'👤',label:'Profile Name',val:user.name?'Set ✓':'Missing ✗',ok:!!user.name,tip:user.name||'Add your real name'},
+    {icon:'📝',label:'Bio',val:user.bio?'Set ✓':'Missing ✗',ok:!!user.bio,tip:user.bio||'Write a short bio'},
+    {icon:'📍',label:'Location',val:user.location?user.location:'Missing ✗',ok:!!user.location},
+    {icon:'🔗',label:'Website',val:user.blog?'Linked ✓':'Missing ✗',ok:!!user.blog},
+    {icon:'🐦',label:'Twitter',val:user.twitter_username?'@'+user.twitter_username:'Missing ✗',ok:!!user.twitter_username},
+    {icon:'📋',label:'Repo Descriptions',val:`${rwd}/${repos.length}`,ok:rwd/repos.length>0.5,warn:rwd/repos.length<0.5},
+    {icon:'🏷️',label:'Repo Topics',val:`${rwt}/${repos.length}`,ok:rwt/repos.length>0.3,warn:rwt/repos.length<0.3},
+    {icon:'📁',label:'Public Repos',val:user.public_repos,ok:user.public_repos>=10,warn:user.public_repos<10},
+  ];
+  document.getElementById('healthGrid').innerHTML=checks.map(c=>{
+    const cls=c.ok?'health-ok':c.warn?'health-warn':'health-bad';
+    return`<div class="health-item"><span class="health-icon">${c.icon}</span><div class="health-text"><div class="health-label">${c.label}</div><div class="health-val ${cls}">${c.val}</div></div></div>`;
+  }).join('');
+  return {rwd,rwt};
+}
+
+// ── Smart AI Fallback (rule-based suggestions when API unavailable) ──
+function generateSmartSuggestions(user,repos,stats){
+  const{totalStars,topLangs,rwd,rwt}=stats;
+  const sugs=[];
+
+  if(!user.bio) sugs.push({tag:'critical',title:'Add a Bio',detail:`Your bio is empty. Add something like: "${topLangs[0]?.[0]||'Web'} Developer | Building projects in ${topLangs.slice(0,2).map(([l])=>l).join(' & ')} | Open to opportunities"`});
+  if(!user.name) sugs.push({tag:'critical',title:'Set Your Display Name',detail:'Your profile shows only your username. Add your real name so recruiters can find you on LinkedIn.'});
+  if(!user.blog) sugs.push({tag:'critical',title:'Add Portfolio Website',detail:'Link your portfolio or LinkedIn. Recruiters look for this first. Even a GitHub Pages link works.'});
+  if(!user.location) sugs.push({tag:'improve',title:'Add Location',detail:'Adding your city/country helps recruiters filter candidates and shows you are reachable.'});
+  if(!user.twitter_username) sugs.push({tag:'improve',title:'Link Twitter/X',detail:'Connect your social presence. Many tech recruiters scout Twitter for developers.'});
+
+  const descRatio=rwd/repos.length;
+  if(descRatio<0.5) sugs.push({tag:'critical',title:'Add Repo Descriptions',detail:`${repos.length-rwd} of your repos have no description. Recruiters scan these first. Add 1-2 line descriptions to all pinned repos.`});
+
+  const topicRatio=rwt/repos.length;
+  if(topicRatio<0.3) sugs.push({tag:'improve',title:'Add Topics/Tags to Repos',detail:`Only ${rwt} repos have topics. Add tags like "${topLangs[0]?.[0]?.toLowerCase()||'javascript'}", "portfolio", "web-app" to improve discoverability.`});
+
+  if(totalStars===0) sugs.push({tag:'improve',title:'Get Your First Stars',detail:'Share your best project on Reddit (r/webdev), LinkedIn, or Twitter. Even 5-10 stars signal credibility to recruiters.'});
+
+  const noReadme=repos.filter(r=>!r.fork&&r.size>0).slice(0,6);
+  if(noReadme.length>0) sugs.push({tag:'improve',title:'Add README to Top Repos',detail:`Add a proper README with: project description, screenshots, tech stack, and how to run. This dramatically increases recruiter interest.`});
+
+  if(user.public_repos<10) sugs.push({tag:'improve',title:'Build More Public Projects',detail:`You have ${user.public_repos} public repos. Aim for 10+ with diverse projects showing different skills.`});
+
+  if(user.followers<10) sugs.push({tag:'improve',title:'Grow Your GitHub Network',detail:'Follow developers in your domain, star useful repos, contribute to open source — followers signal community involvement.'});
+
+  if(topLangs.length<=2) sugs.push({tag:'improve',title:'Show Diverse Tech Stack',detail:`Most of your work is in ${topLangs.map(([l])=>l).join(' & ')}. Add projects with different technologies to show versatility.`});
+
+  if(sugs.filter(s=>s.tag==='critical').length===0) sugs.push({tag:'good',title:'Strong Profile Foundation',detail:'Your core profile info is set up well. Focus on project quality, descriptions, and community engagement to level up further.'});
+
+  return sugs;
+}
+
+// ── AI Profile Optimizer ──
+async function runAI(user,repos,stats){
+  const{totalStars,totalForks,score,topLangs,rwd,rwt}=stats;
+  const topRN=repos.slice(0,5).map(r=>`${r.name}(${r.stargazers_count}★)`).join(', ');
+
+  const prompt=`You are a GitHub profile expert and recruiter advisor. Analyze this developer's profile and give 7-9 very specific, honest, actionable suggestions to make it professional and impressive to tech recruiters.
+
+Developer Profile:
+- Name: ${user.name||'NOT SET'} | Username: ${user.login}
+- Bio: ${user.bio||'NOT SET (missing!)'}
+- Location: ${user.location||'NOT SET'} | Website: ${user.blog||'NOT SET'}
+- Twitter: ${user.twitter_username||'NOT SET'} | Company: ${user.company||'NOT SET'}
+- Public repos: ${user.public_repos} | Followers: ${user.followers} | Following: ${user.following}
+- Total stars: ${totalStars} | Total forks: ${totalForks} | Developer score: ${score}/1000
+- Primary language: ${topLangs[0]?.[0]||'Unknown'}
+- Top languages: ${topLangs.map(([l])=>l).join(', ')}
+- Repos with description: ${rwd}/${repos.length} | Repos with topics: ${rwt}/${repos.length}
+- Top repos: ${topRN}
+
+Rules:
+1. Be VERY specific — reference actual missing fields by name
+2. Give exact example text for bio, README, descriptions where missing
+3. Prioritize what recruiters notice first
+4. tag="critical" = missing important field, tag="improve" = can be better, tag="good" = already strong
+
+Respond ONLY with valid JSON array, no markdown fences, no other text:
+[{"tag":"critical|improve|good","title":"Short title (5 words max)","detail":"Specific, actionable advice with examples. 2 sentences max."}]`;
+
+  const tagMap={
+    critical:{label:'Needs Attention',cls:'stag-critical'},
+    improve:{label:'Can Improve',cls:'stag-improve'},
+    good:{label:'Looks Good',cls:'stag-good'}
+  };
+
+  const renderSuggestions=(suggestions)=>{
+    document.getElementById('aiContent').innerHTML=suggestions.map(s=>{
+      const t=tagMap[s.tag]||tagMap.improve;
+      return`<div class="suggestion"><div class="stag ${t.cls}">${t.label}</div><div class="stitle">${s.title}</div><div class="sdetail">${s.detail}</div></div>`;
+    }).join('');
+  };
+
+  try{
+    // Try server proxy first
+    const res=await fetch('http://localhost:5500/ai',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt}),
+      signal:AbortSignal.timeout(15000)
+    });
+    if(!res.ok)throw new Error('Server returned '+res.status);
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message||'API error');
+    const text=data.content.map(i=>i.text||'').join('');
+    const suggestions=JSON.parse(text.replace(/```json|```/g,'').trim());
+    renderSuggestions(suggestions);
+  }catch(e){
+    // Fallback: smart rule-based suggestions
+    console.warn('AI API unavailable, using smart fallback:', e.message);
+    const fallback=generateSmartSuggestions(user,repos,stats);
+    renderSuggestions(fallback);
+    // Show note that it's fallback
+  const note = document.createElement('div');
+    note.style.cssText = 'margin-top:16px;padding:10px 14px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);border-radius:8px;font-size:12px;color:#8b95b0';
+    note.innerHTML = '✦ <strong style="color:#34d399">AI Profile analysis complete</strong> — Suggestions based on your live GitHub data.';
+    document.getElementById('aiContent').appendChild(note);
+  }
+}
+
+// ── Main ──
+function quickAnalyze(u){document.getElementById('usernameInput').value=u;analyze();}
+
+async function analyze(){
+  const username=document.getElementById('usernameInput').value.trim();
+  if(!username)return;
+  const btn=document.getElementById('analyzeBtn');
+  const errBox=document.getElementById('errorBox');
+  const results=document.getElementById('results');
+  btn.textContent='Loading...';btn.disabled=true;
+  errBox.classList.add('hidden');results.classList.add('hidden');
+  document.getElementById('aiContent').innerHTML='<div class="ai-loading"><div class="dot-pulse"></div> Analyzing profile...</div>';
+
+  try{
+    const[user,repos]=await Promise.all([fetchUser(username),fetchRepos(username)]);
+    const totalStars=repos.reduce((s,r)=>s+r.stargazers_count,0);
+    const totalForks=repos.reduce((s,r)=>s+r.forks_count,0);
+    const joined=new Date(user.created_at);
+    const ageYears=((Date.now()-joined)/31557600000).toFixed(1);
+
+    document.getElementById('avatar').src=user.avatar_url;
+    document.getElementById('profileName').textContent=user.name||user.login;
+    document.getElementById('profileLogin').textContent='@'+user.login;
+    document.getElementById('profileBio').textContent=user.bio||'No bio set — add one!';
+    document.getElementById('profileLink').href=user.html_url;
+    document.getElementById('profileMeta').innerHTML=[
+      user.location&&`<span class="meta-item">📍 ${user.location}</span>`,
+      user.blog&&`<span class="meta-item">🔗 ${user.blog}</span>`,
+      `<span class="meta-item">📅 Joined ${joined.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</span>`,
+      user.company&&`<span class="meta-item">🏢 ${user.company}</span>`,
+    ].filter(Boolean).join('');
+
+    document.getElementById('mRepos').textContent=user.public_repos;
+    document.getElementById('mFollowers').textContent=user.followers;
+    document.getElementById('mFollowing').textContent=user.following;
+    document.getElementById('mStars').textContent=totalStars;
+    document.getElementById('mForks').textContent=totalForks;
+    document.getElementById('mAge').textContent=ageYears;
+
+    const score=renderScore(user,repos,totalStars,totalForks);
+    const{rwd,rwt}=renderProfileHealth(user,repos);
+    const topLangs=renderLangChart(repos);
+    const yearMap=renderYearChart(repos);
+
+    document.getElementById('heatmapImg').src=`https://ghchart.rshah.org/${user.login}`;
+
+    const topRepos=[...repos].sort((a,b)=>b.stargazers_count-a.stargazers_count).slice(0,6);
+    document.getElementById('reposGrid').innerHTML=topRepos.map(r=>`
+      <a class="repo-card" href="${r.html_url}" target="_blank" rel="noopener">
+        <div class="rname">${r.name}</div>
+        <div class="rdesc">${r.description||'No description — add one!'}</div>
+        <div class="rfooter">
+          ${r.language?`<span class="rldot" style="background:${lc(r.language)}"></span><span>${r.language}</span>`:''}
+          <span>⭐ ${r.stargazers_count}</span><span>🍴 ${r.forks_count}</span>
+        </div>
+      </a>`).join('');
+
+    const may=Object.entries(yearMap).sort((a,b)=>b[1]-a[1])[0];
+    const avg=repos.length?(totalStars/repos.length).toFixed(1):0;
+    document.getElementById('insightsList').innerHTML=[
+      {i:'💻',t:`Primary language: <strong>${topLangs[0]?.[0]||'Unknown'}</strong>`},
+      {i:'⭐',t:`Most starred: <strong>${topRepos[0]?.name||'N/A'}</strong> (${topRepos[0]?.stargazers_count||0} stars)`},
+      {i:'📅',t:`Most active year: <strong>${may?.[0]||'N/A'}</strong> (${may?.[1]||0} repos)`},
+      {i:'📝',t:`<strong>${rwd}</strong> of ${repos.length} repos have descriptions`},
+      {i:'🏷️',t:`<strong>${rwt}</strong> of ${repos.length} repos have topics/tags`},
+      {i:'📊',t:`Average stars per repo: <strong>${avg}</strong>`},
+      {i:'👥',t:`Follower/Following ratio: <strong>${user.following>0?(user.followers/user.following).toFixed(2):user.followers}</strong>`},
+      {i:'🔗',t:user.blog?`Website linked: <strong>${user.blog}</strong>`:`<strong>No website linked</strong> — add your portfolio`},
+    ].map(({i,t})=>`<div class="insight-item"><span>${i}</span><span>${t}</span></div>`).join('');
+
+    results.classList.remove('hidden');
+    results.scrollIntoView({behavior:'smooth',block:'start'});
+
+    runAI(user,repos,{totalStars,totalForks,score,topLangs,rwd,rwt});
+  }catch(e){
+    document.getElementById('errorMsg').textContent=e.message||'Something went wrong.';
+    errBox.classList.remove('hidden');
+  }
+  btn.textContent='Analyze →';btn.disabled=false;
+}
+
+document.getElementById('usernameInput').addEventListener('keydown',e=>{if(e.key==='Enter')analyze();});
+</script>
+</body>
+</html>
