@@ -182,7 +182,7 @@ body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:1
         Try:
         <button class="chip" onclick="quickAnalyze('torvalds')">torvalds</button>
         <button class="chip" onclick="quickAnalyze('gaearon')">gaearon</button>
-        <button class="chip" onclick="quickAnalyze('mahalakshmi-005')">mahalakshmi-005</button>
+        <button class="chip" onclick="quickAnalyze('mahalakshmi-005')"></button>
       </div>
     </div>
     <div id="errorBox" class="err hidden">⚠️ <span id="errorMsg"></span></div>
@@ -336,7 +336,7 @@ function renderScore(user,repos,totalStars,totalForks){
     document.getElementById('barFill').style.width=(total/10)+'%';
     document.getElementById('scoreNum').textContent=total;
   },300);
-  const tiers=[[800,'🏆 Elite Developer','tier-elite'],[600,'🚀 Senior Developer','tier-senior'],[350,'💻 Mid-level Developer','tier-mid'],[0,'🌱 Full StackDeveloper','tier-junior']];
+  const tiers=[[800,'🏆 Elite Developer','tier-elite'],[600,'🚀 Senior Developer','tier-senior'],[350,'💻 Mid-level Developer','tier-mid'],[0,'🌱 Junior Developer','tier-junior']];
   const [,label,cls]=tiers.find(([min])=>total>=min)||tiers[tiers.length-1];
   const t=document.getElementById('scoreTier');t.textContent=label;t.className='stier '+cls;
   document.getElementById('scoreBreakdown').innerHTML=[
